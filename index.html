@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel PIX</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Orbitron',sans-serif;
+}
+
+body{
+    background:#0a0f1c;
+    color:#fff;
+    padding:20px;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:radial-gradient(circle at 20% 30%, rgba(0,255,255,0.15), transparent),
+               radial-gradient(circle at 80% 70%, rgba(0,255,200,0.15), transparent);
+    z-index:-1;
+}
+
+h1{
+    text-align:center;
+    color:#00f7ff;
+    margin-bottom:20px;
+}
+
+.top-buttons{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.top-buttons button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-size:14px;
+    cursor:pointer;
+    background:#111827;
+    color:#00f7ff;
+    border:1px solid #00f7ff;
+}
+
+.top-buttons button.active{
+    background:#00f7ff;
+    color:#000;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:#111827;
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+    border:1px solid rgba(0,255,255,0.3);
+}
+
+.card h3{
+    font-size:12px;
+    opacity:0.7;
+}
+
+.card p{
+    font-size:18px;
+    margin-top:5px;
+    color:#00f7ff;
+}
+
+.section{
+    background:#111827;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:20px;
+    border:1px solid rgba(0,255,255,0.3);
+}
+
+.section h2{
+    margin-bottom:15px;
+    font-size:16px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:10px;
+    border:none;
+    border-radius:8px;
+    background:#0a0f1c;
+    color:#fff;
+}
+
+button.primary{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#00f7ff;
+    color:#000;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.hidden{
+    display:none;
+}
+
+.history{
+    font-size:12px;
+    opacity:0.8;
+}
+</style>
+</head>
+<body>
+
+<h1>TRANSAÇÕES ANÔNIMAS</h1>
+
+<div class="top-buttons">
+    <button id="btnReceber" class="active">💰 RECEBER</button>
+    <button id="btnSacar">📤 SACAR</button>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <h3>Saldo disponível</h3>
+        <p id="saldo">R$ 0,00</p>
+    </div>
+    <div class="card">
+        <h3>Total recebido</h3>
+        <p id="totalRecebido">R$ 0,00</p>
+    </div>
+    <div class="card">
+        <h3>Total em taxas (10%)</h3>
+        <p id="totalTaxas">R$ 0,00</p>
+    </div>
+    <div class="card">
+        <h3>Total sacado</h3>
+        <p id="totalSacado">R$ 0,00</p>
+    </div>
+</div>
+
+<!-- RECEBER -->
+<div id="receberSection" class="section">
+    <h2>GERAR LINK DE PAGAMENTO</h2>
+    <input type="number" id="valorReceber" placeholder="Valor (R$)">
+    <input type="text" placeholder="Descrição (opcional)">
+    <button class="primary" onclick="receber()">GERAR LINK PIX</button>
+
+    <div class="history" id="historicoRecebimento"></div>
+</div>
+
+<!-- SACAR -->
+<div id="sacarSection" class="section hidden">
+    <h2>SOLICITAR SAQUE</h2>
+    <input type="number" id="valorSaque" placeholder="Valor do saque (mín R$10)">
+    <input type="text" placeholder="Chave PIX">
+    <button class="primary" onclick="sacar()">SOLICITAR SAQUE</button>
+
+    <div class="history" id="historicoSaque"></div>
+</div>
+
+<script>
+let saldo = 0;
+let totalRecebido = 0;
+let totalTaxas = 0;
+let totalSacado = 0;
+
+const taxa = 0.10;
+
+function atualizar(){
+    document.getElementById("saldo").innerText = "R$ " + saldo.toFixed(2);
+    document.getElementById("totalRecebido").innerText = "R$ " + totalRecebido.toFixed(2);
+    document.getElementById("totalTaxas").innerText = "R$ " + totalTaxas.toFixed(2);
+    document.getElementById("totalSacado").innerText = "R$ " + totalSacado.toFixed(2);
+}
+
+function receber(){
+    let valor = parseFloat(document.getElementById("valorReceber").value);
+    if(!valor || valor <= 0){
+        alert("Digite um valor válido!");
+        return;
+    }
+
+    let taxaValor = valor * taxa;
+    let liquido = valor - taxaValor;
+
+    saldo += liquido;
+    totalRecebido += valor;
+    totalTaxas += taxaValor;
+
+    document.getElementById("historicoRecebimento").innerHTML += 
+        `<p>Pagamento gerado R$ ${valor.toFixed(2)}</p>`;
+
+    atualizar();
+
+    // 🔥 ABRE SEU LINK REAL DO MERCADO PAGO
+    window.open("https://link.mercadopago.com.br/janielysilva1", "_blank");
+}
+
+function sacar(){
+    let valor = parseFloat(document.getElementById("valorSaque").value);
+    if(!valor || valor < 10){
+        alert("Saque mínimo R$10");
+        return;
+    }
+
+    if(valor > saldo){
+        alert("Saldo insuficiente!");
+        return;
+    }
+
+    saldo -= valor;
+    totalSacado += valor;
+
+    document.getElementById("historicoSaque").innerHTML += 
+        `<p>Saque solicitado R$ ${valor.toFixed(2)}</p>`;
+
+    atualizar();
+}
+
+document.getElementById("btnReceber").onclick = function(){
+    this.classList.add("active");
+    btnSacar.classList.remove("active");
+    receberSection.classList.remove("hidden");
+    sacarSection.classList.add("hidden");
+}
+
+document.getElementById("btnSacar").onclick = function(){
+    this.classList.add("active");
+    btnReceber.classList.remove("active");
+    sacarSection.classList.remove("hidden");
+    receberSection.classList.add("hidden");
+}
+
+atualizar();
+</script>
+
+</body>
+  </html>
